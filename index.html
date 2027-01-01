@@ -48,34 +48,45 @@ button:active{transform:translate(2px,3px);box-shadow:none}button:disabled{opaci
 <h1>Don't Trust a Fart</h1>
 <p>Lift a leg. Hold eye contact. Push your luck. A game for 2 to 8 players, set in Steve's lovely clean kitchen.</p>
 <div class="row" id="homeBtns">
-<button id="bHost" class="red" hidden>This is the TV screen</button>
-<button id="bJoin" hidden>Join with a code</button>
-<button id="bLocal">Play on one phone</button>
+<button id="bHost" class="red" hidden>Start a game on this screen</button>
+<button id="bJoin" hidden>Join a game</button>
+<button id="bLocal" class="alt">Play on just this device</button>
 </div>
 <p id="homeNote" style="font-size:15px"></p>
 </div></section>
 
 <style>
 #lobby .cols{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){#lobby .cols.two{grid-template-columns:300px minmax(0,1fr)}}
+@media(min-width:760px){#lobby .cols.two{grid-template-columns:330px minmax(0,1fr)}}
 #codeBox{background:#fff;padding:16px;text-align:center;transform:rotate(-1deg);box-shadow:4px 5px 0 #0002}
 #code{font-size:58px;letter-spacing:.06em}
-#qr svg{width:100%;max-width:210px;height:auto}
+#qr svg{width:100%;max-width:280px;height:auto;display:block;margin:auto}
 #who{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
 .pl{background:#fff;padding:8px;text-align:center;font-weight:800;box-shadow:3px 4px 0 #0002}
 .pl:nth-child(odd){transform:rotate(-1.5deg)}.pl:nth-child(even){transform:rotate(1.2deg)}
 .pl img{width:72px;height:91px;display:block;margin:auto}
 .pl button{min-height:44px;padding:4px 10px;background:none;color:var(--red);box-shadow:none;font-size:14px}
 </style>
+<style>
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none;font-weight:800;line-height:1.25}
+.steps3 li{background:#fff8;padding:10px 12px}
+.steps3 b{font:400 24px/1 "Titan One",sans-serif;color:var(--red);display:block}
+.pl.wait{background:#fff8;display:grid;place-content:center;min-height:150px;font-size:15px}
+.pl.off{opacity:.5}
+#bStart{font-size:24px;min-height:64px;padding:10px 40px}
+details{background:#fff;padding:4px 14px;box-shadow:3px 4px 0 #0002}summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}details ol{margin:0 0 12px;padding-left:22px}
+</style>
 <section id="lobby" class="screen" hidden><div class="in wide">
-<h1 style="font-size:40px">Who's having lunch?</h1>
+<h1 style="font-size:clamp(34px,5vw,48px)">Who's having lunch?</h1>
+<ol class="steps3" id="lobSteps"><li><b>Scan</b>Point your phone camera at the code</li><li><b>Make your face</b>Name, selfie, colourful top</li><li><b>Start</b>When everyone is here</li></ol>
 <div class="cols" id="cols">
-<div id="codeBox" hidden><div>Scan, or open this page and enter</div><div id="code" class="big">····</div><div id="qr"></div><div id="netMsg" style="font-size:15px">Connecting…</div></div>
+<div id="codeBox" hidden><div id="qr"></div><div style="font-size:15px">or type this code at<br><b id="addr"></b></div><div id="code" class="big">····</div><div id="netMsg" style="font-size:15px">Connecting…</div></div>
 <div style="display:grid;gap:16px;align-content:start"><div id="who"></div>
-<div class="row"><button id="bAdd">Add a player here</button><button id="bBot" class="alt">Add a robot</button></div>
-<div class="row"><span>Turns each</span><button class="alt" id="bLaps">2</button></div>
-<div class="row"><button id="bStart" class="red" disabled>Start</button><span id="startMsg">Needs at least two.</span></div></div>
-</div></div></section>
+<div class="row"><button id="bStart" class="red" disabled>Start</button><span id="startMsg">Needs at least two.</span></div>
+<div class="row"><button id="bSound" class="alt">Test the sound</button><button id="bBot" class="alt">Add a robot</button><button id="bAdd" class="alt">Add a player here</button><button class="alt" id="bLaps">2 turns each</button></div>
+<details id="castHelp"><summary>Picture and sound on the TV</summary><ol><li>In Chrome, open the three-dot menu, then <b>Cast, save and share</b>, then <b>Cast</b>.</li><li>Open <b>Sources</b> and choose <b>Cast tab</b>, not Cast screen. Cast screen can leave the sound on the laptop.</li><li>Choose your TV, turn the TV up, then press <b>Test the sound</b>.</li></ol></details>
+<details id="stuckHelp"><summary>Someone can't join?</summary><ol><li>Check their phone is on the same Wi-Fi as this laptop, with any VPN off.</li><li>On their phone, press <b>Try again</b>, or scan the code again. Their name and face are kept if the page stays open.</li><li>Still stuck? Press <b>Add a player here</b> and use this laptop's camera and mouse for them.</li></ol></details>
+</div></div></div></section>
 
 <style>
 #stage{position:fixed;inset:0;background:#dff1f7}
@@ -89,10 +100,15 @@ button:active{transform:translate(2px,3px);box-shadow:none}button:disabled{opaci
 #card small{display:block;font:700 clamp(16px,2.2vw,24px)/1.3 Figtree,sans-serif;margin-top:8px}
 #gauge{position:absolute;right:14px;top:20%;height:52%;width:34px;background:#fff;box-shadow:3px 4px 0 #0003;padding:4px;display:flex;align-items:flex-end}
 #gauge b{display:block;width:100%;background:var(--red);height:0}
+#phase{position:absolute;top:52px;left:50%;transform:translateX(-50%);display:flex;gap:4px;margin:0;padding:0;list-style:none;font-weight:800;font-size:clamp(13px,1.5vw,19px)}
+#phase li{background:#ffffffb0;padding:3px 14px;color:#3a1f0d99}#phase li.on{background:var(--red);color:#fff}
+#how{position:absolute;inset:0;background:var(--sun);display:grid;place-content:center;justify-items:center;gap:24px;padding:20px;text-align:center}
+#how .n{font:400 clamp(60px,13vw,170px)/1 "Titan One",sans-serif}#how p{font-weight:700;font-size:clamp(19px,2.8vw,36px);line-height:1.25;max-width:24em;margin:0}
+#how .dots{display:flex;gap:10px}#how i{width:16px;height:16px;border-radius:50%;background:#fff}#how i.on{background:var(--red)}
 #mute{position:absolute;left:8px;bottom:8px;min-height:44px;padding:6px 12px;font-size:14px;opacity:.85}
-@media(orientation:portrait){#cv{top:60px;transform:translate(-50%,0)}#card{top:190px}#cap{bottom:auto;top:calc(72px + 56.25vw)}#gauge{top:80px;height:calc(56.25vw - 40px)}#stage{background:var(--sun)}#bar{top:6px}#bar img{height:22px}#bar div{font-size:13px}}
+@media(orientation:portrait){#phase{top:auto;bottom:calc(100% - 70px - 56.25vw);display:none}#cv{top:60px;transform:translate(-50%,0)}#card{top:190px}#cap{bottom:auto;top:calc(72px + 56.25vw)}#gauge{top:80px;height:calc(56.25vw - 40px)}#stage{background:var(--sun)}#bar{top:6px}#bar img{height:22px}#bar div{font-size:13px}}
 </style>
-<section id="stage" hidden><canvas id="cv"></canvas><div id="bar"></div><div id="card" class="big" hidden></div><div id="gauge" hidden><b></b></div><div id="cap" aria-live="polite"></div><button id="mute" class="alt">Sound on</button></section>
+<section id="stage" hidden><canvas id="cv"></canvas><div id="bar"></div><div id="card" class="big" hidden></div><div id="gauge" hidden><b></b></div><ol id="phase" hidden><li>Eat</li><li>Listen</li><li>Bet</li><li>Push</li></ol><div id="how" hidden></div><div id="cap" aria-live="polite"></div><button id="mute" class="alt">Sound on</button></section>
 
 <style>
 #sheet{position:fixed;left:0;right:0;bottom:0;background:var(--sun);padding:16px;max-height:100%;overflow:auto;box-shadow:0 -5px 0 #0002}
@@ -108,6 +124,12 @@ button:active{transform:translate(2px,3px);box-shadow:none}button:disabled{opaci
 .crop{position:relative;width:240px;height:304px;margin:auto;touch-action:none}
 .crop canvas{width:240px;height:304px;display:block;background:#fff}
 .crop svg{position:absolute;inset:0;pointer-events:none}
+.cam{position:relative;width:min(300px,calc((100dvh - 290px)*.79));min-width:200px;aspect-ratio:240/304;margin:auto;overflow:hidden;background:#3a1f0d;touch-action:none}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.cam video{transform:scaleX(-1)}
+.cam svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cam .n{position:absolute;inset:0;display:grid;place-items:center;font:400 120px/1 "Titan One",sans-serif;color:#fff;text-shadow:0 4px 0 #0008;pointer-events:none}
+.tell{margin:0;padding:0;list-style:none;display:grid;gap:8px}.tell li{background:#fff;padding:8px 14px;line-height:1.3}.tell b{color:var(--red)}
+.pg{height:20px;background:#fff}.pg b{display:block;height:100%;width:0;background:var(--red)}
 .sw{width:48px;height:48px;padding:0;min-height:0}.sw.sel{outline:4px solid var(--ink);outline-offset:2px}
 .wave{width:100%;height:130px;background:#fff;display:block}
 input[type=text]{width:100%;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:8px 14px;background:#fff;font-size:20px}
@@ -131,6 +153,7 @@ input[type=text]{width:100%;min-height:50px;border:3px solid var(--ink);border-r
 <div class="row"><button id="bAgain" class="red">Play again</button><button id="bLobby" class="alt">Change players</button></div>
 </div></section>
 
+<script src="lines.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),W=1280,H=720,FL=650,R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],wait=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -143,7 +166,7 @@ const MEALS=[{n:'Dry toast',d:'Safe. Dull. Weak.',b:80,s:12,m:.7},{n:'Tin of bea
 const POSES=[{k:'steve',n:'The Steve',d:'Leg up, eye contact. +20 if you survive.',m:1,l:0},{k:'squat',n:'The Squat',d:'More power, more danger.',m:1.25,l:-8},{k:'lean',n:'The Casual Lean',d:'Gentler and safer.',m:.8,l:10}];
 
 /* ---------- sound ---------- */
-let AC,muted=false,tts=null,NB;
+let AC,muted=false,NB;
 const audio=()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}}catch(e){}};
 function fart(dur=.6,f=95,wet=0,vol=.35){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type='sawtooth';l.type='lowpass';l.frequency.value=700;l.Q.value=5;o.connect(l).connect(g).connect(AC.destination);
  for(let i=0;i<dur;i+=.022){const k=i/dur;o.frequency.setValueAtTime(Math.max(28,f*(1+.25*Math.sin(k*9))*(1-.35*k)+rnd(-14,14)),t+i);g.gain.setValueAtTime(vol*(1-k*.6)*(R()<.16+wet*.3?.08:rnd(.6,1)),t+i)}
@@ -151,16 +174,21 @@ function fart(dur=.6,f=95,wet=0,vol=.35){if(!AC||muted)return;const t=AC.current
 function squelch(dur=.5,k=1,vol=.4){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;s.loop=true;b.type='bandpass';b.Q.value=4;s.connect(b).connect(g).connect(AC.destination);for(let i=0;i<dur;i+=.035){b.frequency.setValueAtTime(rnd(250,1500),t+i);g.gain.setValueAtTime(R()<.35?.02:vol*k*rnd(.5,1.5),t+i)}g.gain.setValueAtTime(0,t+dur);s.start(t);s.stop(t+dur+.05)}
 function tone(f,dur,type='sine',vol=.2,to){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}
 const drip=()=>tone(900,.12,'sine',.3,1700);
-function speak(s){if(muted)return;if(tts){tts.speak(s,{voice:'rounded',rate:.95,language:'en'}).catch(()=>{});return}try{const u=new SpeechSynthesisUtterance(s),v=speechSynthesis.getVoices();u.lang='en-GB';u.voice=v.find(x=>/en.GB/.test(x.lang)&&/male|daniel|george|arthur/i.test(x.name)&&!/female/i.test(x.name))||v.find(x=>/en.GB/.test(x.lang))||null;u.rate=.92;u.pitch=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-async function say(s,ms){$('cap').textContent=s;speak(s);await wait(ms||1400+s.length*52)}
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';try{speechSynthesis.cancel();tts&&tts.stop()}catch(e){}};
+const clips={};let voiceNow=null;
+const loadVoice=()=>{for(const k in window.LINES||{})LINES[k].forEach((l,i)=>{const id=k+'-'+i;if(clips[id]!==undefined)return;clips[id]=null;fetch('voice/'+id+'.mp3').then(r=>r.ok?r.arrayBuffer():0).then(b=>b&&AC&&AC.decodeAudioData(b)).then(b=>{if(b)clips[id]=b}).catch(()=>{})})};
+const hush=()=>{try{voiceNow&&voiceNow.stop()}catch(e){}voiceNow=null};
+const fill=(t,p,w)=>t.replace(/\{p\}/g,p?p.name:'').replace(/\{w\}/g,w?w.name:'');
+function narr(k,i,p,w){const a=LINES[k];if(i==null)i=R()*a.length|0;const t=fill(a[i][0],p,w);$('cap').textContent=t;hush();const b=clips[k+'-'+i];if(b&&AC&&!muted){const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start();voiceNow=s}return wait(b?b.duration*1000+500:1400+t.length*52)}
+const say=async(t,ms)=>{$('cap').textContent=t;await wait(ms||1400+t.length*52)};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(muted)hush()};
 
 /* ---------- heads ---------- */
 const HW=150,HH=190;
 function drawFace(c,sk){const w=HW,h=HH;c.fillStyle=sk;c.fillRect(0,0,w,h);c.fillStyle=pick(['#2b1a10','#7a4a1c','#c9962f','#b04a22']);c.beginPath();c.ellipse(w/2,18,w*.6,44,0,0,7);c.fill();for(const x of[.3,.7]){c.fillStyle='#fff';c.beginPath();c.ellipse(w*x,h*.42,17,14,0,0,7);c.fill();c.fillStyle='#22150c';c.beginPath();c.arc(w*x+2,h*.42,6,0,7);c.fill();c.fillRect(w*x-18,h*.3,36,6)}c.strokeStyle='#0004';c.lineWidth=4;c.beginPath();c.moveTo(w/2,h*.44);c.lineTo(w/2-9,h*.58);c.lineTo(w/2+4,h*.59);c.stroke();c.strokeStyle='#7a2418';c.lineWidth=6;c.beginPath();c.arc(w/2,h*.62,26,.5,2.6);c.stroke()}
-async function makeHead(p){const k=el('canvas',{width:HW,height:HH}),c=k.getContext('2d');c.save();c.beginPath();c.ellipse(HW/2,HH/2,HW/2-5,HH/2-5,0,0,7);c.clip();p.skin=pick(SKINS);
- let ok=false;if(p.photo){const im=new Image;im.src=p.photo;try{await im.decode();c.drawImage(im,0,0,HW,HH);ok=true;const s=c.getImageData(HW*.3,HH*.54,12,12).data;let r=0,g=0,b=0;for(let i=0;i<s.length;i+=4){r+=s[i];g+=s[i+1];b+=s[i+2]}const n=s.length/4;p.skin=`rgb(${r/n|0},${g/n|0},${b/n|0})`}catch(e){}}
- if(!ok)drawFace(c,p.skin);c.restore();c.lineWidth=6;c.strokeStyle='#fff';c.beginPath();c.ellipse(HW/2,HH/2,HW/2-4,HH/2-4,0,0,7);c.stroke();p.head=k;p.thumb=k.toDataURL()}
+function paintHead(p,im){const k=el('canvas',{width:HW,height:HH}),c=k.getContext('2d');c.save();c.beginPath();c.ellipse(HW/2,HH/2,HW/2-5,HH/2-5,0,0,7);c.clip();let ok=false;
+ if(im)try{c.drawImage(im,0,0,HW,HH);const s=c.getImageData(HW*.3,HH*.54,12,12).data;let r=0,g=0,b=0;for(let i=0;i<s.length;i+=4){r+=s[i];g+=s[i+1];b+=s[i+2]}const n=s.length/4;p.skin=`rgb(${r/n|0},${g/n|0},${b/n|0})`;ok=true}catch(e){}
+ if(!ok){p.skin=p.skin||pick(SKINS);drawFace(c,p.skin)}c.restore();c.lineWidth=6;c.strokeStyle='#fff';c.beginPath();c.ellipse(HW/2,HH/2,HW/2-4,HH/2-4,0,0,7);c.stroke();p.head=k;p.thumb=k.toDataURL()}
+function makeHead(p){paintHead(p);if(p.photo){const im=new Image;im.onload=()=>{paintHead(p,im);lobby();if(playing)bar()};im.src=p.photo}}
 
 /* ---------- kitchen ---------- */
 const cv=$('cv'),cx=cv.getContext('2d'),bg=el('canvas',{width:W,height:H}),bx=bg.getContext('2d');
@@ -243,18 +271,27 @@ addEventListener('resize',size);size();kitchen();requestAnimationFrame(frame);
 /* ---------- controller panels (used here and on joined phones) ---------- */
 function btn(t,cls,f){return el('button',{className:cls||'',textContent:t,onclick:f})}
 function choices(list,sub,cb){const d=el('div',{className:'opts'});list.forEach((m,i)=>d.append(el('button',{onclick(){[...d.children].forEach(b=>b.classList.remove('sel'));this.classList.add('sel');cb(i)}},m.n,el('small',{textContent:sub(m)}))));return d}
-function profile(box,done,cancel){let photo=null,im=null,z=1,ox=0,oy=0,top=R()*TOPS.length|0;
- const k=el('canvas',{width:240,height:304}),c=k.getContext('2d'),crop=el('div',{className:'crop',hidden:true},k),name=el('input',{type:'text',maxLength:12,placeholder:'Your name',ariaLabel:'Your name'});
- crop.insertAdjacentHTML('beforeend','<svg viewBox="0 0 240 304"><path fill="#ffd23fd9" fill-rule="evenodd" d="M0 0h240v304H0zM120 6a112 146 0 1 0 .1 0z"/><g stroke="#d93a25" stroke-width="2" stroke-dasharray="6 5"><path d="M20 128h200M40 219h160"/></g><g font-size="14" font-weight="800" fill="#d93a25"><text x="98" y="122">eyes</text><text x="96" y="235">mouth</text></g></svg>');
- const draw=()=>{if(!im)return;const s=Math.max(240/im.width,304/im.height)*z;ox=clamp(ox,-im.width*s/2,im.width*s/2);oy=clamp(oy,-im.height*s/2,im.height*s/2);c.fillStyle='#fff';c.fillRect(0,0,240,304);c.drawImage(im,120+ox-im.width*s/2,152+oy-im.height*s/2,im.width*s,im.height*s)};
- const zoom=el('input',{type:'range',min:.6,max:4,step:.01,value:1,ariaLabel:'Zoom',hidden:true,style:'width:240px;height:44px;margin:auto',oninput(){z=+this.value;draw()}});
- let pt=null;crop.onpointerdown=e=>{pt=[e.clientX-ox,e.clientY-oy];crop.setPointerCapture(e.pointerId)};crop.onpointermove=e=>{if(pt){ox=e.clientX-pt[0];oy=e.clientY-pt[1];draw()}};crop.onpointerup=crop.onpointercancel=()=>pt=null;
- const hint=el('div',{textContent:'Take your own selfie, or skip it and get a paper face. Photos stay in this game and vanish when it closes.',style:'font-size:15px'});
- const f=el('input',{type:'file',accept:'image/*',capture:'user',ariaLabel:'Take a selfie',onchange(){const q=this.files[0];if(!q)return;const i=new Image;i.onload=()=>{im=i;z=1.3;zoom.value=z;ox=oy=0;crop.hidden=zoom.hidden=false;hint.textContent='Drag and zoom until your eyes and mouth sit on the red lines.';draw()};i.onerror=()=>hint.textContent='That photo would not open. Try again or skip it.';i.src=URL.createObjectURL(q)}});
- const sw=el('div',{className:'row'});TOPS.forEach((t,i)=>{const b=el('button',{className:'sw'+(i===top?' sel':''),ariaLabel:'Top colour '+(i+1),onclick(){top=i;[...sw.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}});b.style.background=t;sw.append(b)});
- const go=btn("I'm in",'red',()=>{const n=name.value.trim().slice(0,12);if(!n){name.focus();name.placeholder='Name first, please';return}if(im)photo=k.toDataURL('image/jpeg',.8);done({name:n,top,photo})});
- box.replaceChildren(el('div',{className:'in'},el('h2',{textContent:'Who are you?',style:'font-size:34px'}),name,crop,zoom,el('div',{className:'row'},el('label',{className:'file'},'Take selfie',f)),hint,el('div',{textContent:'Pick a top. The shorts are white. They are always white.'}),sw,el('div',{className:'row'},go,...(cancel?[btn('Cancel','alt',cancel)]:[]))))}
+const MASK='<svg viewBox="0 0 240 304" aria-hidden="true"><path fill="#ffd23fe6" fill-rule="evenodd" d="M0 0h240v304H0zM120 6a112 146 0 1 0 .1 0z"/><g fill="none" stroke="#fff" stroke-width="7" opacity=".9"><ellipse cx="70" cy="128" rx="29" ry="17"/><ellipse cx="170" cy="128" rx="29" ry="17"/><path d="M78 222q42-20 84 0q-42 32-84 0z"/></g><g fill="none" stroke="#d93a25" stroke-width="3.5" stroke-dasharray="7 5"><ellipse cx="120" cy="152" rx="112" ry="146"/><ellipse cx="70" cy="128" rx="29" ry="17"/><ellipse cx="170" cy="128" rx="29" ry="17"/><path d="M78 222q42-20 84 0q-42 32-84 0z"/><path d="M120 150v28q-10 6-12 0"/></g></svg>';
+function profile(box,done,cancel){const o={name:'',top:R()*TOPS.length|0,photo:null};let stream=null,gone=false;const stop=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
+ const page=(n,t,...k)=>box.replaceChildren(el('div',{className:'in',style:'gap:12px'},el('div',{textContent:'Step '+n+' of 3',style:'font-weight:800;font-size:15px'}),el('h2',{textContent:t,style:'font-size:32px'}),...k));const note=t=>el('div',{textContent:t});
+ const quit=()=>{gone=true;stop();cancel()};
+ function s1(){const i=el('input',{type:'text',id:'pname',maxLength:12,value:o.name,placeholder:'Your name',ariaLabel:'Your name',autocomplete:'off'});const go=()=>{const n=i.value.trim().slice(0,12);if(!n){i.placeholder='Type a name first';i.focus();return}o.name=n;cam()};i.onkeydown=e=>{if(e.key==='Enter')go()};page(1,"What's your name?",i,btn('Next: your face','red',go),...(cancel?[btn('Cancel','alt',quit)]:[]));i.focus()}
+ async function cam(){const v=el('video',{muted:true,autoplay:true});v.setAttribute('playsinline','');const num=el('div',{className:'n'}),c=el('div',{className:'cam'},v);c.insertAdjacentHTML('beforeend',MASK);c.append(num);
+  const snap=btn('Take photo','red',async()=>{snap.disabled=true;for(const n of[3,2,1]){num.textContent=n;await wait(650);if(!c.isConnected)return}num.textContent='';const k=el('canvas',{width:480,height:608}),x=k.getContext('2d'),s=Math.max(480/v.videoWidth,608/v.videoHeight);x.translate(480,0);x.scale(-1,1);x.drawImage(v,(480-v.videoWidth*s)/2,(608-v.videoHeight*s)/2,v.videoWidth*s,v.videoHeight*s);stop();check(k,1)});snap.disabled=true;
+  page(2,'Fit your face in the mask',c,note('Eyes in the eye holes, mouth on the mouth. Move closer until your face fills it.'),snap,btn('Skip, give me a paper face','alt',()=>{stop();o.photo=null;s3()}));
+  try{if(!navigator.mediaDevices)throw 0;const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false});if(!c.isConnected||gone){st.getTracks().forEach(t=>t.stop());return}stream=st;v.srcObject=st;await v.play().catch(()=>{});snap.disabled=false}catch(e){if(c.isConnected)file()}}
+ function file(){const m=note('The camera is not available inside this page. Allow it in your browser, or take a photo the ordinary way.');const f=el('input',{type:'file',accept:'image/*',capture:'user',ariaLabel:'Take a selfie',onchange(){const q=this.files[0];if(!q)return;const i=new Image;i.onload=()=>check(i,1.3);i.onerror=()=>m.textContent='That photo would not open. Try another, or skip it.';i.src=URL.createObjectURL(q)}});page(2,'Take a selfie',m,el('label',{className:'file'},'Take a photo',f),btn('Try the camera again','alt',cam),btn('Skip, give me a paper face','alt',()=>{o.photo=null;s3()}))}
+ function check(im,z){const k=el('canvas',{width:240,height:304}),c=k.getContext('2d'),view=el('canvas',{width:240,height:360}),x=view.getContext('2d');let ox=0,oy=0,pt=null;const iw=im.videoWidth||im.width,ih=im.height;
+  const draw=()=>{const s=Math.max(240/iw,304/ih)*z;c.fillStyle='#fff';c.fillRect(0,0,240,304);c.drawImage(im,120+ox-iw*s/2,152+oy-ih*s/2,iw*s,ih*s)};draw();
+  const box2=el('div',{className:'cam',style:'background:#fff;aspect-ratio:240/360;width:200px;min-width:0'},view);const m=304*.72;
+  const tick=t=>{if(!view.isConnected)return;requestAnimationFrame(tick);const q=pt?0:Math.max(0,Math.sin(t/330)),J=q*42;x.clearRect(0,0,240,360);x.save();x.beginPath();x.ellipse(120,152+J/2,114,148+J/2,0,0,7);x.clip();x.fillStyle='#4a0d0d';x.fillRect(0,m-1,240,J+2);x.fillStyle='#d9566a';x.beginPath();x.ellipse(120,m+J,42,J*.5,0,3.14,6.29);x.fill();x.drawImage(k,0,0,240,m,0,0,240,m);x.drawImage(k,0,m,240,304-m,0,m+J,240,304-m);x.restore();if(pt){x.strokeStyle='#d93a25';x.lineWidth=3;x.setLineDash([7,5]);for(const e of[70,170]){x.beginPath();x.ellipse(e,128,29,17,0,0,7);x.stroke()}x.beginPath();x.ellipse(120,222,42,12,0,0,7);x.stroke();x.setLineDash([])}};requestAnimationFrame(tick);
+  box2.onpointerdown=e=>{pt=[e.clientX-ox,e.clientY-oy];try{box2.setPointerCapture(e.pointerId)}catch(q){}};box2.onpointermove=e=>{if(pt){ox=e.clientX-pt[0];oy=e.clientY-pt[1];draw()}};box2.onpointerup=box2.onpointercancel=()=>pt=null;
+  const zr=el('input',{type:'range',min:.6,max:4,step:.01,value:z,ariaLabel:'Face size',style:'width:100%;height:44px;accent-color:#d93a25',oninput(){z=+this.value;draw()}});
+  page(2,'Does your mouth work?',box2,note('If the wrong bit is flapping, drag your face to move it or slide to resize.'),zr,btn("That's me",'red',()=>{o.photo=k.toDataURL('image/jpeg',.8);s3()}),btn('Retake','alt',cam))}
+ function s3(){const sw=el('div',{className:'row'});TOPS.forEach((t,i)=>{const b=el('button',{className:'sw'+(i===o.top?' sel':''),ariaLabel:'Top colour '+(i+1),onclick(){o.top=i;[...sw.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}});b.style.background=t;sw.append(b)});page(3,'Pick your top',sw,note('The shorts are white. The shorts are always white.'),btn('Join the game','red',()=>{stop();done(o)}),btn('Back','alt',cam))}
+ s1()}
 function wave(w){const c=el('canvas',{className:'wave',width:600,height:130}),x=c.getContext('2d');const f=t=>{if(!c.isConnected)return;requestAnimationFrame(f);x.clearRect(0,0,600,130);x.lineWidth=9;x.lineCap='round';x.strokeStyle=w>1?'#6b3e16':w?'#c9852f':'#2c9a57';x.beginPath();for(let i=0;i<=600;i+=6){const y=w>1?Math.sin(i/46+t/260)*34*Math.sin(t/700+i/190)+Math.sin(i/17-t/150)*10:w?Math.sin(i/24+t/150)*18+(Math.sin(t/330)>.6?Math.sin(i/9)*16:0):Math.sin(i/7+t/40)*13;x.lineTo(i,65+y)}x.stroke()};requestAnimationFrame(f);return c}
+const note2=t=>el('div',{textContent:t,style:'min-height:3em;font-weight:700'});
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let trem=null;
 function panel(box,v,send){const I=(...k)=>box.replaceChildren(el('div',{className:'in'},...k)),h=(t)=>el('h2',{textContent:t,style:'font-size:30px'}),p=t=>el('div',{textContent:t});trem=null;let done=false;const once=m=>{if(done)return;done=true;send(m)};
@@ -265,50 +302,50 @@ function panel(box,v,send){const I=(...k)=>box.replaceChildren(el('div',{classNa
  else if(v.v==='push'){const b=el('button',{id:'hold',textContent:'Hold to push'});let dn=false;const up=()=>{if(dn&&!done){b.classList.remove('dn');once({t:'up'})}};b.onpointerdown=e=>{e.preventDefault();if(dn||done)return;dn=true;try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('dn');b.textContent='Let go to let rip';send({t:'down'})};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault();
   trem=x=>{b.style.transform=x>.05?`translate(${rnd(-9,9)*x}px,${rnd(-7,7)*x}px)`:'none';if(x>.5)buzz(40)};
   I(b,v.clench?btn('Clench and bail out (once per game)','alt',()=>once({t:'clench'})):'')}
- else I(h(v.h||'Watch the TV'),p(v.t||''),...(v.score!=null?[el('div',{className:'big',style:'font-size:56px',textContent:v.score}),p('points'+(v.stains?', and '+v.stains+' soiled '+(v.stains>1?'occasions':'occasion'):', shorts still white'))]:[]))}
+ else if(v.v==='lobby'){const old=box.querySelector('#lob');if(old){old.update(v);return}const st=el('div'),go=btn('Everyone is here, start','red',()=>send({t:'start'})),g=el('b'),b=el('button',{textContent:'Practise: hold, then let go',style:'background:#6b3e16;min-height:72px;touch-action:none'}),out=note2('');let t0=0,iv=0,lim=0;
+  b.oncontextmenu=e=>e.preventDefault();b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}t0=performance.now();lim=rnd(35,90);out.textContent='Building… let go whenever you like';iv=setInterval(()=>g.style.width=Math.min(100,(performance.now()-t0)/75)+'%',40)};b.onpointerup=b.onpointercancel=()=>{if(!t0)return;clearInterval(iv);const q=Math.min(100,(performance.now()-t0)/75);t0=0;out.textContent=q<3?'Hold it down a bit longer.':q>lim?'Disaster. That would have been the curtains. 0 points.':'Just air. That would score '+Math.round(q)+'. Dare you go longer?'};
+  const d=el('div',{className:'in',id:'lob'},h("You're in, "+v.name),st,go,el('ul',{className:'tell'},...[['Eat','Secretly pick lunch. Risky food scores more.'],['Listen','Your phone shows how your gut feels. Lie about it.'],['Bet','On other turns, guess: just air, or disaster?'],['Push','Hold to score. Let go before it goes wrong.']].map(x=>el('li',{},el('b',{textContent:x[0]+'. '}),x[1]))),el('div',{className:'pg'},g),b,out);
+  d.update=v=>{st.textContent=v.n<2?'Waiting for one more player.':v.n+' players are in.'+(v.boss?' You can start the game from here.':' Watch the TV.');go.hidden=!v.boss||v.n<2};d.update(v);box.replaceChildren(d)}
+ else I(h(v.h||'Watch the TV'),p(v.t||''),...(v.score!=null?[el('div',{className:'big',style:'font-size:56px',textContent:v.score}),p('points'+(v.stains?', and '+v.stains+' soiled '+(v.stains>1?'occasions':'occasion'):', shorts still white'))]:[]),...(v.again?[btn('Play again','red',()=>send({t:'start'}))]:[]))}
 
 /* ---------- host ---------- */
 let P=[],laps=2,peer=null,room='',playing=false,localQ=Promise.resolve();
-const add=async o=>{if(P.length>=8)return null;const p={id:R().toString(36).slice(2),name:o.name,top:TOPS[o.top]||TOPS[0],photo:o.photo,bot:o.bot,conn:o.conn,pid:o.pid,score:0,stains:0,flecks:[],spike:true,clench:true,sd:1+R()*1e6|0};P.push(p);await makeHead(p);lobby();return p};
-function lobby(){$('who').replaceChildren(...P.map(p=>el('div',{className:'pl'},el('img',{src:p.thumb||'',alt:''}),el('div',{textContent:p.name}),btn('Remove','',()=>{P=P.filter(x=>x!==p);try{p.conn&&p.conn.close()}catch(e){}lobby()}))));$('bStart').disabled=P.length<2;$('startMsg').textContent=P.length<2?'Needs at least two.':P.length+' at the table.';$('bAdd').disabled=$('bBot').disabled=P.length>=8}
+const add=async o=>{if(P.length>=8)return null;const p={id:R().toString(36).slice(2),name:o.name,top:TOPS[o.top]||TOPS[0],photo:o.photo,bot:o.bot,conn:o.conn,pid:o.pid,score:0,stains:0,flecks:[],spike:true,clench:true,sd:1+R()*1e6|0};P.push(p);makeHead(p);lobby();if(playing)bar();return p};
+let guests=new Set;const boss=()=>P.find(p=>p.conn&&!p.off);
+function lobby(){$('who').replaceChildren(...P.map(p=>el('div',{className:'pl'+(p.off?' off':'')},el('img',{src:p.thumb||'',alt:''}),el('div',{textContent:p.name}),el('div',{textContent:p.off?'Reconnecting…':p.conn?'Ready':p.bot?'Robot':'On this screen',style:'font-size:14px;font-weight:500'}),btn('Remove','',()=>{P=P.filter(x=>x!==p);if(p.conn)try{p.conn.send({v:'kicked'})}catch(e){}lobby()}))),...[...guests].map(()=>el('div',{className:'pl wait',textContent:'Someone is making their face…'})));
+ const n=P.length;$('bStart').disabled=n<2;$('startMsg').textContent=n<2?'Needs at least two players.':guests.size?'You can wait for the others, or start. They can join mid-game.':n+' players ready.';$('bAdd').disabled=$('bBot').disabled=n>=8;if(!playing)for(const p of P)if(p.conn)view(p,{v:'lobby',name:p.name,n,boss:p===boss()})}
 const view=(p,v)=>{p.view=v;if(p.conn&&p.conn.open)try{p.conn.send(v)}catch(e){}};
 const idle=(h,t,ex)=>{for(const p of P)if(p!==ex&&!p.bot)view(p,{v:'wait',h,t,score:p.score,stains:p.stains})};
 function sheet(v,full){return new Promise(r=>{$('sheet').hidden=false;$('sheet').className=full?'full':'';panel($('sheet'),v,m=>{$('sheet').hidden=true;r(m)})})}
-function ask(p,v,secret,ms=45000){if(p.conn!==undefined&&!p.bot)return new Promise(r=>{const t=setTimeout(()=>f(null),ms),f=m=>{clearTimeout(t);p.reply=null;r(m)};p.reply=f;view(p,v)});
+function ask(p,v,secret,ms=45000){if(p.conn!==undefined&&!p.bot)return new Promise(r=>{const t=setTimeout(()=>f(null),ms),w=setInterval(()=>{if(p.off&&Date.now()-p.off>12000)f(null)},1000),f=m=>{clearTimeout(t);clearInterval(w);p.reply=null;r(m)};p.reply=f;view(p,v)});
  const q=localQ.then(async()=>{if(secret)await sheet({v:'pass',name:p.name},1);return sheet(v,secret)});localQ=q.catch(()=>{});return q}
 function bar(on){$('bar').replaceChildren(...P.map(p=>el('div',{className:p===on?'on':''},el('img',{src:p.thumb,alt:''}),p.name+' '+p.score,...Array.from({length:p.stains},()=>el('i')))))}
 function card(t,s){$('card').hidden=!t;$('card').replaceChildren(t||'',el('small',{textContent:s||''}))}
-const L={
- intro:n=>pick([`Here, in the spotless kitchen, we find ${n}. Confident. Well fed. Doomed.`,`${n} approaches the bench. The herd falls silent.`,`And now ${n}, a creature with no natural fear, and very pale shorts.`]),
- air:n=>pick([`Magnificent. Dry as a biscuit. ${n} struts away, insufferable.`,`Air. Pure, musical air. Nature is merciful today.`,`A clean report. Somewhere, a goose answers.`]),
- gas:(n,w)=>pick([`It is not liquid. It is, somehow, worse. ${w} has stopped blinking.`,`The cloud has mass. It has intent. It has found ${w}.`]),
- mess:(n,w)=>pick([`And there it is. The moment trust dies. ${w} will never again accept a lunch invitation.`,`${n} maintained eye contact throughout. That is the part ${w} will remember.`,`Scientists call this a follow-through. ${w} calls it grounds for divorce.`,`Remarkable. The body is two thirds water, and ${n} has just proved it.`]),
- clench:n=>`${n} thinks better of it. Cowardice, yes. But such clean cowardice.`,
- gold:n=>`The Golden Fart. Seen once in a generation. Grown men have wept.`};
+const phase=n=>{$('phase').hidden=n<0;[...$('phase').children].forEach((l,i)=>l.className=i===n?'on':'')};const where=p=>p.conn?'on your phone':'on this screen';
 async function turn(p,no,tot){const others=P.filter(x=>x!==p),w=pick(others);for(const x of P)x.flecks=[];Object.assign(A,{lift:0,jaw:0,eyes:0,bulge:0,shake:0,squat:0,lean:0,x:560,wjaw:0,weyes:0,green:0,gold:0,walk:0});S={...A};lens=[];clouds=[];hits=new Set;scene={p,w};bar(p);shot(W/2,H/2,1,1);
  const most=Math.max(...P.map(x=>x.stains)),filthy=p.stains>0&&p.stains===most&&P.filter(x=>x.stains===most).length===1;
- idle(p.name+' is up','Start heckling.',p);card(p.name+' is up',filthy?'Filthiest player. Nothing left to lose: double points, double danger.':`${w.name} is the witness. Turn ${no} of ${tot}.`);await say(L.intro(p.name));card();
- const meals=[...MEALS].sort(()=>R()-.5).slice(0,3).sort((a,b)=>a.m-b.m);$('cap').textContent=p.name+' is choosing lunch in secret.';
+ idle(p.name+' is up','Start heckling.',p);card(p.name+' is up',filthy?'Filthiest player. Nothing left to lose: double points, double danger.':`${w.name} is the witness. Turn ${no} of ${tot}.`);await narr('intro',null,p,w);card();phase(0);idle(p.name+' is choosing lunch','Ask what they had. Do not believe them.',p);
+ const meals=[...MEALS].sort(()=>R()-.5).slice(0,3).sort((a,b)=>a.m-b.m);$('cap').textContent=`${p.name}: pick your lunch ${where(p)}. Keep it secret.`;
  let m=p.bot?(await wait(900),{meal:R()*3|0,pose:R()*3|0}):await ask(p,{v:'menu',name:p.name,meals},1);const meal=meals[m&&m.meal]||meals[0],pose=POSES[m&&m.pose]||POSES[0];
  let lim=clamp(meal.b+rnd(-meal.s,meal.s)+pose.l-(filthy?10:0),12,97);const tr=lim>62?0:lim>42?1:2,clue=R()<.84?tr:(tr+1+(R()*2|0))%3;
- $('cap').textContent=p.name+' is listening to their gut.';if(!p.bot)await ask(p,{v:'gut',w:clue},0+(p.conn===undefined));
- view(p,{v:'wait',h:'Bluff','t':'Tell them it will be fine.'});$('cap').textContent=`Place your bets. ${p.name}, look them in the eye and lie.`;if(p.bot)speak(pick(['I feel absolutely fine.','Trust me. It is only air.','I would not stand there if I were you.']));
- const bets=await Promise.all(others.map(async x=>{if(x.bot){await wait(rnd(500,1800));const s=x.spike&&R()<.2;return{x,bet:R()<.5?'air':'mess',spike:s}}const r=await ask(x,{v:'bet',me:x.name,name:p.name,spike:x.spike},0,30000)||{};view(x,{v:'wait',h:'Bet placed',t:'Eyes on the TV.'});return{x,bet:r.bet,spike:r.spike&&x.spike}}));
- let sp=0;for(const b of bets)if(b.spike){b.x.spike=false;sp++}if(sp){lim=Math.max(8,lim-18*sp);await say(`Curious. ${p.name}'s tea tastes faintly of plums.`)}
+ phase(1);$('cap').textContent=`${p.name}: check your gut ${where(p)}. Tell nobody.`;if(!p.bot)await ask(p,{v:'gut',w:clue},0+(p.conn===undefined));
+ view(p,{v:'wait',h:'Bluff','t':'Tell them it will be fine.'});phase(2);await narr('bet',0,p,w);const left=new Set(others);const wt=()=>$('cap').textContent=left.size?'Bet now: '+[...left].map(x=>x.name).join(', '):'All bets are in.';wt();
+ const bets=await Promise.all(others.map(async x=>{if(x.bot){await wait(rnd(500,1800));left.delete(x);wt();const s=x.spike&&R()<.2;return{x,bet:R()<.5?'air':'mess',spike:s}}const r=await ask(x,{v:'bet',me:x.name,name:p.name,spike:x.spike},0,30000)||{};left.delete(x);wt();view(x,{v:'wait',h:r.bet?'You bet: '+(r.bet==='air'?'just air':'disaster'):'No bet placed',t:'Eyes on the TV.'});return{x,bet:r.bet,spike:r.spike&&x.spike}}));
+ let sp=0;for(const b of bets)if(b.spike){b.x.spike=false;sp++}if(sp){lim=Math.max(8,lim-18*sp);await narr('tea',0,p,w)}
  /* push */
- tw(A,pose.k==='steve'?'lift':pose.k,1,900);if(pose.k==='lean')tw(A,'lift',.3,900);$('cap').textContent=`${p.name}: "${w.name}, darling, watch this."`;
- const pr=await push(p,lim);$('gauge').hidden=true;A.shake=0;
+ tw(A,pose.k==='steve'?'lift':pose.k,1,900);if(pose.k==='lean')tw(A,'lift',.3,900);phase(3);await narr('watch',0,p,w);$('cap').textContent=`${p.name}: hold the button ${where(p)}. Let go to let rip.`;
+ const pr=await push(p,lim);phase(-1);$('gauge').hidden=true;A.shake=0;
  idle('Watch the TV','Do not blink.');
  let res;if(pr<0){p.clench=false;res='clench'}else if(pr>lim)res='mess';else if(R()<.06&&pr>20)res='gold';else if(pr>25&&(meal.g?R()<.75:R()<.2))res='gas';else res='air';
- if(res==='clench'){tw(A,'lift',0,500);tw(A,'squat',0,500);await say(L.clench(p.name))}
- else{$('cap').textContent='';try{speechSynthesis.cancel()}catch(e){}const hy=pose.k==='squat'?300:225;await shot(540,hy,2.1,1100);await wait(1100);fart(.13,210,0,.18);await wait(950);
+ if(res==='clench'){tw(A,'lift',0,500);tw(A,'squat',0,500);await narr('clench',0,p,w)}
+ else{$('cap').textContent='';hush();const hy=pose.k==='squat'?300:225;await shot(540,hy,2.1,1100);await wait(1100);fart(.13,210,0,.18);await wait(950);
   let pts=Math.round(pr*meal.m*pose.m*(filthy?2:1))+(pose.k==='steve'?20:0);const bum=()=>pose.k==='squat'?560:505;
   if(res==='mess'){tw(A,'eyes',1,250);tw(A,'jaw',1,300);await wait(1000);shot(W/2,H/2,1,700);A.shake=5;tw(A,'bulge',1.15,1100);fart(1.1,58,.5,.4);await wait(1100);A.shake=11;fart(2.7,72,1,.5);squelch(2.7,1,.5);tw(A,'weyes',1,300);tw(A,'wjaw',1,300);p.stains++;
    for(let i=0;i<27;i++){emit(A.x+72,bum(),i<20?13:6,i<20?24:11,w);if(i===18)tw(A,'bulge',.25,500);await wait(100)}A.shake=0;await wait(1700);drip();await wait(900);drip();await wait(700);fart(.16,170,.6,.25);emit(A.x+72,bum(),3,5);await wait(900);
-   const hl=[...hits].slice(0,4);await say(L.mess(p.name,w.name));if(hl.length)await say('Casualties: '+hl.join(', ').toLowerCase().replace(w.name.toLowerCase(),w.name)+'.');
-   tw(A,'lift',0,400);tw(A,'squat',0,400);tw(A,'lean',0,400);tw(A,'eyes',.6,400);$('cap').textContent='The walk of shame.';for(let i=0;i<9;i++){tw(A,'x',A.x-46,260);tw(A,'walk',i%2?1.5:-1.5,240);squelch(.16,1,.35);await wait(330)}}
-  else if(res==='gold'){pts*=2;shot(W/2,H/2,1,600);tw(A,'gold',1,500);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,1.6,'triangle',.2),i*130));fart(1.5,130);p.score+=pts;await say(L.gold(p.name))}
-  else{shot(W/2,H/2,1,500);fart(.5+pr/55,res==='gas'?62:115,res==='gas'?.15:0,.42);tw(A,'jaw',.35,300);const g=res==='gas';for(let i=0;i<(g?34:9);i++){clouds.push({x:A.x+80,y:bum(),vx:g?rnd(-3.4,-.8):rnd(1,4),vy:g?rnd(-1.6,.2):rnd(-1,1),r:g?rnd(20,46):rnd(8,18),l:g?rnd(170,300):50,c:g?pick(['#7fae2c','#a3b83a','#6b8f1f']):'#cfd8c0'});await wait(45)}if(g){tw(A,'green',1,1200);tw(A,'weyes',.8,600)}p.score+=pts;await say(L[g?'gas':'air'](p.name,w.name));if(g)for(const x of others)x.score=Math.max(0,x.score-10)}
+   const hl=[...hits].slice(0,4);await narr('mess',null,p,w);if(hl.length)await say('Casualties: '+hl.join(', ').toLowerCase().replace(w.name.toLowerCase(),w.name)+'.');
+   tw(A,'lift',0,400);tw(A,'squat',0,400);tw(A,'lean',0,400);tw(A,'eyes',.6,400);narr('shame',null,p,w);for(let i=0;i<9;i++){tw(A,'x',A.x-46,260);tw(A,'walk',i%2?1.5:-1.5,240);squelch(.16,1,.35);await wait(330)}}
+  else if(res==='gold'){pts*=2;shot(W/2,H/2,1,600);tw(A,'gold',1,500);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,1.6,'triangle',.2),i*130));fart(1.5,130);p.score+=pts;await narr('gold',0,p,w)}
+  else{shot(W/2,H/2,1,500);fart(.5+pr/55,res==='gas'?62:115,res==='gas'?.15:0,.42);tw(A,'jaw',.35,300);const g=res==='gas';for(let i=0;i<(g?34:9);i++){clouds.push({x:A.x+80,y:bum(),vx:g?rnd(-3.4,-.8):rnd(1,4),vy:g?rnd(-1.6,.2):rnd(-1,1),r:g?rnd(20,46):rnd(8,18),l:g?rnd(170,300):50,c:g?pick(['#7fae2c','#a3b83a','#6b8f1f']):'#cfd8c0'});await wait(45)}if(g){tw(A,'green',1,1200);tw(A,'weyes',.8,600)}p.score+=pts;await narr(g?'gas':'air',null,p,w);if(g)for(const x of others)x.score=Math.max(0,x.score-10)}
   const got=res==='mess'?'mess':'air';for(const b of bets)if(b.bet)b.x.score=Math.max(0,b.x.score+(b.bet===got?30:-10));
   const won=bets.filter(b=>b.bet===got).map(b=>b.x.name);bar(p);card(res==='mess'?'The Squirt. Nil points.':'+'+pts,(res==='gas'?'Everyone else loses 10. ':'')+(won.length?won.join(', ')+' called it: +30':'Nobody called it.'));squelch(.1,.5,.2);await wait(3600);card()}
  bar(p);idle('Nicely survived','Next victim shortly.')}
@@ -319,47 +356,75 @@ function push(p,lim){return new Promise(res=>{let t0=0,held=false,pr=0,end=false
  const iv=setInterval(()=>{const n=performance.now();if(!held){if(!p.bot&&p.conn!==undefined&&n-started>25000)fin(p.clench?-1:rnd(10,40));return}pr=Math.min(100,100*((n-t0)/7500)**1.15);g.firstElementChild.style.height=pr+'%';A.shake=pr/16;A.bulge=pr/420;A.eyes=pr>70?(pr-70)/60:0;
   if(++tk%5===0){const x=clamp((pr-lim+24)/24+rnd(-.25,.25),0,1);if(p.conn)try{p.conn.open&&p.conn.send({v:'trem',x})}catch(e){}else if(trem)trem(x);if(R()<.35)fart(.09,rnd(40,70)+pr,pr>lim-12?.3:0,.1)}
   if(p.bot&&pr>=aim)inp({t:'up'});if(pr>=100)fin(100)},33)})}
-async function game(){if(playing)return;playing=true;audio();try{$('stage').requestFullscreen&&!window.claude&&await document.documentElement.requestFullscreen()}catch(e){}try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
- for(const p of P)Object.assign(p,{score:0,stains:0,flecks:[],spike:true,clench:true});kitchen();parts=[];drips=[];show('stage');size();scene=null;bar();card('Steve\'s Kitchen','Spotless. For now.');idle('Game on','Watch the TV.');await say('Behold the kitchen. White shorts. Bright morning. Nothing, surely, can go wrong.');card();
- const tot=P.length*laps;let n=0;for(let l=0;l<laps;l++)for(const p of[...P]){if(P.includes(p))await turn(p,++n,tot)}
+let taught=false;
+async function teach(){if(taught)return;taught=true;const H=$('how'),names=['Eat','Listen','Bet','Push'];let skip;const sk=new Promise(r=>skip=r);let over=false;sk.then(()=>over=true);H.hidden=false;const S=btn('Skip','alt',()=>skip());idle('How to play','Watch the TV for twenty seconds.');for(let i=0;i<4&&!over;i++){H.replaceChildren(el('div',{className:'n',textContent:names[i]}),el('p',{textContent:LINES.how[i][0].replace(/^\w+\. /,'')}),el('div',{className:'dots'},...names.map((_,j)=>el('i',{className:j<=i?'on':''}))),S);const q=narr('how',i);$('cap').textContent='';await Promise.race([q,sk])}hush();H.hidden=true}
+async function game(){if(playing||P.length<2)return;playing=true;audio();loadVoice();try{$('stage').requestFullscreen&&!window.claude&&await document.documentElement.requestFullscreen()}catch(e){}try{navigator.wakeLock&&await navigator.wakeLock.request('screen')}catch(e){}
+ for(const p of P)Object.assign(p,{score:0,stains:0,flecks:[],spike:true,clench:true});kitchen();parts=[];drips=[];show('stage');size();scene=null;bar();phase(-1);card();await teach();card('Steve\'s Kitchen','Spotless. For now.');idle('Game on','Watch the TV.');await narr('open',0);card();
+ let n=0;for(let l=0;l<laps;l++)for(const p of[...P]){if(P.includes(p))await turn(p,++n,Math.max(n,P.length*laps))}
  const r=[...P].sort((a,b)=>b.score-a.score);$('winner').textContent=r[0].name;$('rank').replaceChildren(...r.map(p=>el('li',{},el('img',{src:p.thumb,alt:''}),el('span',{textContent:p.name}),el('span',{textContent:p.score}))));
  const f=[...P].sort((a,b)=>b.stains-a.stains)[0];$('filth').textContent=f.stains?`Filthiest shorts: ${f.name}, soiled ${f.stains===1?'once':f.stains+' times'}. Steve would be proud.`:'Every pair of shorts survived. Steve is disappointed in you all.';
- idle(r[0].name+' wins','The Golden Steve is theirs.');show('end');speak(`The Golden Steve goes to ${r[0].name}.`);playing=false}
-$('bStart').onclick=game;$('bAgain').onclick=game;$('bLobby').onclick=()=>{show('lobby');lobby();idle("You're in",'Waiting for the next game.')};
-$('bLaps').onclick=()=>{laps=laps%3+1;$('bLaps').textContent=laps};
+ playing=false;for(const p of P)if(p.conn)view(p,{v:'wait',h:p===r[0]?'You win the Golden Steve':r[0].name+' wins',t:'You came '+(r.indexOf(p)+1)+' of '+r.length+'.',score:p.score,stains:p.stains,again:p===boss()});show('end');narr('win',0,r[0])}
+$('bStart').onclick=game;$('bAgain').onclick=game;$('bLobby').onclick=()=>{show('lobby');lobby()};
+$('bLaps').onclick=()=>{laps=laps%3+1;$('bLaps').textContent=laps+(laps>1?' turns each':' turn each')};
+$('bSound').onclick=()=>{audio();loadVoice();const b=$('bSound');b.textContent='Playing…';fart(.7,110);setTimeout(()=>{narr('test',0);b.textContent='Test the sound';$('castHelp').open=true},1100)};
 $('bAdd').onclick=()=>{$('sheet').hidden=false;$('sheet').className='full';profile($('sheet'),o=>{$('sheet').hidden=true;add(o)},()=>$('sheet').hidden=true)};
 const BOTS=['Gary','Brenda','Nigel','Moira','Keith','Sandra','Trevor','Pam'];$('bBot').onclick=()=>add({name:BOTS.find(b=>!P.some(p=>p.name===b)),top:R()*8|0,bot:true});
-$('bLocal').onclick=()=>{audio();show('lobby');lobby()};
+$('bLocal').onclick=()=>{audio();loadVoice();$('lobSteps').hidden=$('stuckHelp').hidden=true;$('bAdd').className='red';show('lobby');lobby()};
 
 /* ---------- linked phones (only when hosted outside Claude) ---------- */
 const load=u=>new Promise((r,j)=>document.head.append(el('script',{src:u,onload:r,onerror:()=>j(Error('load'))})));
 const PRE='dtaf27-',linked=!window.claude&&self===top&&/^http/.test(location.protocol)&&'RTCPeerConnection'in window;
 const lib=()=>window.Peer?Promise.resolve():load('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
-async function host(tries=0){audio();show('lobby');$('codeBox').hidden=false;$('cols').classList.add('two');lobby();$('netMsg').textContent='Connecting…';
+async function host(tries=0){audio();loadVoice();$('addr').textContent=location.host+location.pathname.replace(/\/$/,'');show('lobby');$('codeBox').hidden=false;$('cols').classList.add('two');lobby();$('netMsg').textContent='Connecting…';
  try{await lib()}catch(e){$('netMsg').textContent='No connection to the linking service. You can still add players on this screen.';return}
  room=Array.from({length:4},()=>pick([...'ABCDEFGHJKMNPRSTUVWXYZ'])).join('');peer=new Peer(PRE+room,window.PEER_OPTS);
  peer.on('open',async()=>{$('code').textContent=room;$('netMsg').textContent='Keep this screen open.';const u=location.origin+location.pathname+'#'+room;try{await load('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}});
  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<4){peer.destroy();host(tries+1)}else if(e.type!=='peer-unavailable')$('netMsg').textContent='Link trouble ('+e.type+'). Reload to try again.'});
  peer.on('disconnected',()=>setTimeout(()=>{try{!peer.destroyed&&peer.reconnect()}catch(e){}},1500));
- peer.on('connection',c=>{let me=null;c.on('data',async m=>{if(!m||typeof m!=='object')return;
-   if(m.t==='hi'){const q=P.find(p=>p.pid&&p.pid===m.pid);if(q){me=q;q.conn=c;c.send(q.view||{v:'wait',h:"You're in",t:'Watch the TV.'})}else c.send({v:'profile'});return}
-   if(m.t==='join'&&!me){if(playing||P.length>=8){c.send({v:'wait',h:playing?'Game in progress':'Table is full',t:'Hang on for the next one, then reload.'});return}const ph=typeof m.photo==='string'&&/^data:image\/jpeg;base64,/.test(m.photo)&&m.photo.length<250000?m.photo:null;me=await add({name:String(m.name||'Mystery').slice(0,12),top:m.top|0,photo:ph,conn:c,pid:String(m.pid)});if(me)view(me,{v:'wait',h:"You're in, "+me.name,t:'Watch the TV.'});return}
-   if(!me)return;if(me.input&&/^(down|up|clench)$/.test(m.t))me.input(m);else if(me.reply&&m.t==='r')me.reply(m.m)});
-  c.on('close',()=>{if(me&&me.conn===c&&me.input)me.input({t:'up'})})})}
+ peer.on('connection',c=>{let me=null,seen=Date.now();
+  c.on('open',()=>{guests.add(c);lobby()});
+  const drop=()=>{guests.delete(c);clearInterval(iv);if(me&&me.conn===c){me.off=me.off||Date.now();if(me.input)me.input({t:'up'})}lobby()};
+  const iv=setInterval(()=>{if(Date.now()-seen>12000){try{c.close()}catch(e){}drop()}},2000);
+  const attach=p=>{me=p;if(p.conn&&p.conn!==c)try{p.conn.close()}catch(e){}p.conn=c;p.off=0;guests.delete(c)};
+  c.on('data',m=>{seen=Date.now();if(!m||typeof m!=='object')return;
+   if(m.t==='ping'){try{c.send({v:'pong'})}catch(e){}return}
+   if(m.t==='hi'||m.t==='join'){const q=P.find(p=>p.pid&&p.pid===m.pid);
+    if(q){attach(q);if(q.view)c.send(q.view);lobby();return}
+    if(m.t==='hi'){c.send({v:'profile'});return}
+    if(P.length>=8){c.send({v:'wait',h:'The table is full',t:'Eight players is the limit.'});return}
+    const ph=typeof m.photo==='string'&&/^data:image\/jpeg;base64,/.test(m.photo)&&m.photo.length<250000?m.photo:null;guests.delete(c);
+    add({name:String(m.name||'Mystery').slice(0,12),top:m.top|0,photo:ph,conn:c,pid:String(m.pid)}).then(p=>{me=p;if(playing)view(p,{v:'wait',h:"You're in, "+p.name,t:'You join the next round. Watch the TV.'})});return}
+   if(!me)return;if(m.t==='start'){if(!playing&&me===boss())game();return}
+   if(me.input&&/^(down|up|clench)$/.test(m.t))me.input(m);else if(me.reply&&m.t==='r')me.reply(m.m)});
+  c.on('close',drop);c.on('error',drop)})}
 async function join(code){audio();show('pad');const box=$('pad'),msg=(h,t)=>panel(box,{v:'wait',h,t},()=>{});
- if(!code){const i=el('input',{type:'text',maxLength:4,placeholder:'ABCD',ariaLabel:'Room code',autocapitalize:'characters',style:'text-transform:uppercase;font-size:34px;text-align:center'});box.replaceChildren(el('div',{className:'in'},el('h2',{textContent:'Code on the TV',style:'font-size:34px'}),i,btn('Join','red',()=>{const v=i.value.trim().toUpperCase();if(v.length===4)join(v)})));i.focus();return}
- msg('Joining '+code,'One moment.');let pid;try{pid=sessionStorage.dtaf||(sessionStorage.dtaf=R().toString(36).slice(2)+Date.now())}catch(e){pid=R().toString(36).slice(2)}
- try{await lib()}catch(e){msg('No connection','Check the internet and reload.');return}
- const pr=new Peer(window.PEER_OPTS);let c,ok=false,tm;
- const again=()=>{clearTimeout(tm);tm=setTimeout(dial,1800)};
- const dial=()=>{if(pr.destroyed)return;if(pr.disconnected){try{pr.reconnect()}catch(e){}}c=pr.connect(PRE+code,{reliable:true});const mine=c;tm=setTimeout(()=>{if(!mine.open){try{mine.close()}catch(e){}again()}},9000);
-  mine.on('open',()=>{clearTimeout(tm);ok=true;mine.send({t:'hi',pid})});mine.on('close',()=>{if(mine===c){msg('Lost the TV','Reconnecting…');again()}});
-  mine.on('data',v=>{if(!v)return;if(v.v==='trem'){trem&&trem(v.x);return}if(v.v==='profile')profile(box,o=>{msg('Squeezing into the shorts','');mine.send({t:'join',pid,...o})});else panel(box,v,m=>mine.send(v.v==='push'?m:{t:'r',m}))})};
- pr.on('open',()=>{if(!ok&&!c)dial()});pr.on('error',e=>{if(e.type==='peer-unavailable'){if(!ok)msg('No game called '+code,'Check the code on the TV. Still trying…');again()}else if(!ok)msg('Link trouble','('+e.type+') Reload to try again.')});
+ if(!code){const i=el('input',{type:'text',maxLength:4,placeholder:'ABCD',ariaLabel:'Room code',autocapitalize:'characters',style:'text-transform:uppercase;font-size:34px;text-align:center'});box.replaceChildren(el('div',{className:'in'},el('h2',{textContent:'Type the code on the TV',style:'font-size:34px'}),i,btn('Join','red',()=>{const v=i.value.trim().toUpperCase();if(v.length===4)join(v)})));i.focus();return}
+ let pid;try{pid=sessionStorage.dtaf||(sessionStorage.dtaf=R().toString(36).slice(2)+Date.now())}catch(e){pid=R().toString(36).slice(2)}
+ /* phase: link (finding the TV) -> form (making a face, link may drop unseen) -> send (retry until the TV confirms) -> in */
+ let st='link',draft=null,pr=null,c=null,heard=0,since=Date.now(),gen=0,lastDial=0;
+ const busy=()=>{const late=Date.now()-since>12000,t=st==='send'?'Sending your face to the TV':st==='in'?'Reconnecting to the TV':'Finding the TV';
+  if(box.dataset.s===st+late)return;box.dataset.s=st+late;box.replaceChildren(el('div',{className:'in'},el('h2',{textContent:t+'…',style:'font-size:30px'}),...(late?[el('div',{textContent:'This is taking too long. It keeps trying by itself, but these help:'}),el('ul',{className:'tell'},el('li',{textContent:'Join the same Wi-Fi as the laptop, not mobile data or guest Wi-Fi.'}),el('li',{textContent:'Turn off any VPN or iCloud Private Relay.'}),el('li',{textContent:'Check the code on the TV is still '+code+'.'})),btn('Try again','red',()=>{since=Date.now();fresh()}),...(st==='send'&&draft.photo?[btn('Join without the photo','alt',()=>{draft.photo=null;since=Date.now();fresh()})]:[]),el('div',{textContent:'Or ask the person at the laptop to press "Add a player here".'})]:[el('div',{textContent:st==='send'?'Squeezing you into the shorts.':'One moment.'})])))};
+ const tx=m=>{try{if(c&&c.open){c.send(m);return true}}catch(e){}return false};
+ const show2=(s)=>{st=s;since=Date.now();delete box.dataset.s};
+ const form=()=>{show2('form');profile(box,o=>{draft=o;show2('send');busy();tx({t:'join',pid,...o})})};
+ const fresh=()=>{const g=++gen;try{pr&&pr.destroy()}catch(e){}c=null;heard=Date.now();lastDial=Date.now();pr=new Peer(window.PEER_OPTS);pr.on('open',()=>g===gen&&dial());pr.on('error',()=>{})};
+ const dial=()=>{const g=gen,mine=pr.connect(PRE+code,{reliable:true});lastDial=Date.now();if(!mine)return;c=mine;
+  mine.on('open',()=>{if(g!==gen||mine!==c)return;heard=Date.now();tx(st==='send'?{t:'join',pid,...draft}:{t:'hi',pid})});
+  mine.on('data',v=>{if(g!==gen||!v)return;heard=Date.now();if(v.v==='pong')return;if(v.v==='trem'){trem&&trem(v.x);return}
+   if(v.v==='kicked'){st='out';gen++;try{pr.destroy()}catch(e){}panel(box,{v:'wait',h:'You were removed',t:'Scan the code on the TV to join again.'},()=>{});try{delete sessionStorage.dtaf}catch(e){}return}
+   if(v.v==='profile'){if(draft){if(st!=='send'){show2('send');busy()}tx({t:'join',pid,...draft})}else if(st!=='form')form();return}
+   if(st==='form')return;st='in';delete box.dataset.s;panel(box,v,m=>tx(v.v==='push'||m.t==='start'?m:{t:'r',m}))})};
+ busy();try{await lib()}catch(e){msg('No internet connection','Check your Wi-Fi, then reload this page.');return}
+ fresh();let k=0;
+ setInterval(()=>{if(st==='out')return;const now=Date.now(),open=c&&c.open;if(open)tx({t:'ping'});
+  if((open&&now-heard>9000)||(!open&&now-lastDial>7000)){if(st==='in'){since=now;st='in';delete box.dataset.s;busy()}fresh()}
+  if(st==='send'&&open&&++k%3===0)tx({t:'join',pid,...draft});
+  if(st==='link'||st==='send'||(st==='in'&&box.dataset.s))busy()},1500);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st!=='out'&&!(c&&c.open)&&Date.now()-lastDial>2500)fresh()});
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
-if(linked){$('bHost').hidden=$('bJoin').hidden=false;$('bLocal').className='alt';$('bHost').onclick=()=>host();$('bJoin').onclick=()=>join();$('homeNote').textContent='Put the TV screen on the phone or laptop that is casting. Everyone else joins on their own phone.';if(/^#[A-Z]{4}$/.test(location.hash))join(location.hash.slice(1))}
+const bigScreen=matchMedia('(hover:hover) and (pointer:fine)').matches&&innerWidth>=760;
+if(linked){$('bHost').hidden=$('bJoin').hidden=false;if(!bigScreen){$('bJoin').className='red';$('bHost').className='alt';$('homeBtns').prepend($('bJoin'));$('bHost').textContent='Use this as the TV screen'}else $('bJoin').className='alt';$('bHost').onclick=()=>host();$('bJoin').onclick=()=>join();$('homeNote').textContent=bigScreen?'This screen goes on the TV. Everyone plays from their own phone, with nothing to install.':'The game runs on a laptop or TV screen. Join it from here with the code it shows.';if(/^#[A-Z]{4}$/.test(location.hash))join(location.hash.slice(1))}
 else $('homeNote').textContent='Cast this phone to the TV, turn it sideways and pass it round. Secret screens tell you when to look away.';
-if(window.claude&&claude.use)claude.use('tts').then(t=>tts=t).catch(()=>{});
 }
 </script>
 </body>
